@@ -1,0 +1,458 @@
+import { useState } from "react";
+
+const CONTROL_SOP = [
+  [8.6,6.9,6.4,6.2,5.7,7.1,8.7,10.6,7.4,6.4,  5.0,6.0,6.8,4.3,6.2,5.6],
+  [10.2,14.3,15.5,13.3,11.4,19.2,15.9,7.6,8.1,16.4,  8.0,6.4,7.3,9.7,10.4,8.5],
+  [9.4,8.9,8.4,8.8,6.8,6.9,4.4,7.2,5.8,6.2,  2.4,5.8,5.5,4.0,5.2,7.5],
+  [14.1,7.9,13.1,6.9,8.7,11.5,7.6,14.8,8.2,8.9,  7.2,7.8,7.4,5.7,8.6,11.7],
+  [7.0,9.8,8.5,5.7,11.7,9.7,12.9,8.6,10.8,20.7,  13.4,10.1,9.3,11.7,9.3,7.3],
+  [13.3,11.0,9.5,10.8,15.8,12.2,15.9,11.3,16.2,13.6,  18.4,13.3,15.3,11.5,14.0,8.1],
+  [9.4,8.9,8.6,10.3,9.3,6.9,9.1,9.9,10.3,7.2,  7.6,8.4,12.7,6.9,9.2,13.7],
+  [7.3,8.8,7.5,8.4,8.5,4.8,5.4,9.1,6.1,4.9,  18.8,16.4,10.8,19.9,10.7,15.5],
+  [7.4,5.6,8.2,6.2,7.0,5.8,5.5,7.0,8.0,3.6,  5.2,7.1,6.9,8.4,7.2,8.1],
+  [5.6,11.6,8.1,11.9,9.2,8.8,8.7,6.6,9.5,6.6,  7.7,12.9,10.0,10.3,10.6,6.9],
+  [7.7,6.5,6.1,11.6,5.9,7.0,6.0,7.5,9.7,5.6,  6.4,5.9,7.9,7.8,8.6,7.0],
+];
+const VARIANT_SOP = [
+  [9.0,13.8,8.4,5.5,9.4,10.8,12.4,9.5,11.1,9.0,  7.8,8.0,7.0,5.5,7.0,9.2],
+  [7.7,11.2,12.1,8.4,8.6,15.0,8.6,7.6,8.2,16.9,  6.3,5.0,8.8,5.2,9.2,8.6],
+  [7.3,10.1,10.6,9.7,7.9,10.1,8.5,7.5,6.3,6.7,  6.5,3.9,3.6,8.8,9.4,7.1],
+  [14.5,6.0,8.8,5.3,6.2,7.4,13.1,10.3,4.9,3.8,  6.3,3.8,5.5,7.4,7.9,6.4],
+  [6.3,10.8,10.0,9.2,10.5,11.3,9.1,8.7,8.2,18.7,  9.1,11.9,11.4,9.6,10.6,8.8],
+  [10.7,8.7,12.8,12.5,13.0,11.2,10.4,11.8,16.8,12.8,  14.2,12.5,12.2,7.8,14.3,9.1],
+  [7.9,9.2,8.4,10.3,8.3,5.3,10.6,9.3,6.0,8.3,  5.7,6.0,11.0,6.7,7.2,12.9],
+  [9.6,7.8,5.5,12.1,10.1,5.3,6.0,11.0,8.3,4.4,  18.2,15.7,16.5,17.9,12.0,13.7],
+  [9.8,6.2,6.1,8.3,9.1,5.1,7.3,7.0,7.9,4.3,  5.7,5.7,7.2,8.1,7.2,7.9],
+  [8.4,9.3,9.6,8.4,7.4,10.0,8.9,8.8,13.1,7.4,  14.1,21.0,8.1,13.6,7.3,10.1],
+  [8.8,6.8,7.8,10.3,9.5,8.5,5.1,8.4,9.3,7.7,  6.3,6.6,8.8,9.6,7.9,6.4],
+];
+
+const MESSAGES_META = [
+  { shortName:"American Can Lead", theme:"Leadership",
+    control:"Investing in U.S. medicine manufacturing is part of America doing big things again, leading the world in the industries that matter most.",
+    variants:{1:"It's time for America to do big things again—leading the world in medicine manufacturing, an industry that matters to every family paying healthcare bills.",2:"America doing big things again includes building medicine manufacturing here—where we can set our own standards and aren't dependent on foreign countries with different values.",3:"America doing big things again means leading in medicine manufacturing—an industry that matters for our families, our security, and our national strength.",5:"America used to do big things. Leading the world in medicine manufacturing is the kind of industry that matters—one that can deliver for working families, not just Wall Street.",6:"America doing big things again means taking the lead in medicine manufacturing—an industry that matters for families who want real control over their health choices.",7:"America must do big things again. Leading the world in medicine manufacturing is exactly the kind of high-stakes industry where American ambition should dominate.",9:"America doing big things again means building medicine manufacturing here—where patients have more choices and aren't dependent on foreign countries for their health options.",10:"America should do big things again—leading the world in medicine manufacturing, where scientific breakthroughs can reach patients in every community.",11:"America doing big things again must include tackling the biggest challenges in health care which can't happen if we lose our leadership in developing and making medicines here at home.",12:"America doing big things again must include leading in medicine manufacturing—an industry that matters for health, jobs, and strong communities.",13:"America doing big things again means leading in medicine manufacturing—an industry that matters to working families who built this country and deserve these jobs.",14:"America can and must do big things again—leading the world in medicine manufacturing can help us remain a global leader.",15:"America can do big things again by leading in medicine manufacturing—an industry that matters for stable jobs and the treatments Americans depend on.",16:"Investing in U.S. medicine manufacturing is part of America doing big things again and working to solve our most urgent global challenges."}},
+  { shortName:"National Security", theme:"Security",
+    control:"America must invent and make critical medicines at home; depending too much on foreign countries leaves us vulnerable in crises, conflicts, or trade disputes.",
+    variants:{1:"When we depend on foreign countries for critical medicines, American patients are vulnerable in every crisis. We need domestic supply chains we can count on.",2:"Depending on foreign countries for critical medicines leaves American families vulnerable when crises hit. We need domestic production we can count on.",3:"Depending on foreign nations for critical medicines is a security risk. American families shouldn't be vulnerable to foreign supply disruptions during crises or conflicts.",5:"When crises hit, foreign medicine dependence means shortages and price spikes that crush working families. We can't be this vulnerable to overseas suppliers.",9:"Depending on foreign countries for critical medicines puts patients at risk. When supply chains fail, individuals lose the ability to make their own treatment decisions.",10:"Foreign dependence for critical medicines leaves us exposed during crises. Domestic manufacturing ensures reliable supply when communities need treatments most.",11:"Foreign dependence on critical medicines creates vulnerability that hits hardest when crises come. Domestic manufacturing protects all American patients—especially those with the least margin for error.",12:"Foreign dependence on medicines hits hardest in crises—and vulnerable communities suffer most from shortages. Domestic manufacturing protects all American families.",13:"Working families can't afford medicine shortages when crises hit. Foreign dependence is a vulnerability that puts the people who built this country at risk.",14:"America must invent and make critical medicines at home; depending too much on foreign countries leaves us vulnerable in crises, conflicts, or trade disputes.",16:"Foreign dependence on medicines creates cascading vulnerabilities for global health systems and patients here at home."}},
+  { shortName:"China Competition", theme:"Security",
+    control:"China is rapidly expanding its ability to develop and manufacture new medicines, and the U.S. risks falling behind a strategic competitor in a vital industry.",
+    variants:{1:"China is racing to dominate medicine manufacturing while America falls behind. We can't let a strategic competitor control an industry that affects every patient.",3:"China is rapidly expanding its medicine industry while America risks falling behind. We cannot cede this vital sector to a communist regime that threatens our values.",5:"China is building medicine factories while American plants close. Corporate offshoring helped China gain ground—now working families pay the price.",9:"China is rapidly expanding medicine manufacturing while America falls behind. Dependence on an authoritarian regime is the opposite of medical freedom for American patients.",10:"China is investing heavily in medicine manufacturing and the U.S. is at risk of falling behind. We need to match their commitment to stay competitive in this vital science.",13:"China expands medicine manufacturing while American workers lose ground. A strategic competitor is winning because corporate decisions shipped our jobs overseas.",14:"China is building medicine manufacturing capacity while America falls behind. We can't build the future of healthcare here if a strategic competitor controls critical supply chains."}},
+  { shortName:"US Global Leadership", theme:"Leadership",
+    control:"America leads the world in developing and manufacturing new medicines, but leadership can shift quickly. Europe once led this industry and lost ground, and China is now racing to take the lead. The U.S. must treat this as a national priority to stay ahead.",
+    variants:{1:"America leads in medicine today, but Europe once led too—and lost it. Staying ahead requires treating this industry as a national priority, not assuming leadership is permanent.",3:"America leads in medicine manufacturing, but leadership isn't guaranteed. Europe once dominated this industry and lost ground. We must make staying ahead a national priority.",5:"America leads in medicine now, but Europe lost its lead—jobs went elsewhere. If we don't make this a national priority, working families will watch another industry disappear.",9:"America leads in medicine, but Europe once led and lost ground. Maintaining leadership here means more options for patients—not fewer choices dictated by foreign suppliers.",10:"America leads in medicine, but Europe once led and lost ground. China is racing to catch up. Sustained investment in science and manufacturing is a national priority.",14:"America leads in medicine, but leadership shifts—Europe lost ground, China is racing. National priority means sustained capacity building, not complacency."}},
+  { shortName:"Economic Growth", theme:"Economy",
+    control:"Inventing and making new medicines here adds hundreds of billions to the U.S. economy—not just through corporate jobs, but through construction, housing, and the businesses that support it.",
+    variants:{2:"Medicine manufacturing adds hundreds of billions to the economy—construction, housing, local businesses. Real economic benefits rooted in communities.",5:"Medicine manufacturing adds hundreds of billions to the economy—construction jobs, housing, local businesses. That's real money for working families, not just corporate balance sheets.",7:"Medicine manufacturing adds hundreds of billions to GDP—construction, housing, supporting businesses. This is the economic engine of a biotech-driven future.",13:"Medicine manufacturing adds hundreds of billions to the economy—construction, housing, local businesses. Real economic gains for working communities, not corporate shell games."}},
+  { shortName:"Local Opportunity", theme:"Economy",
+    control:"Making medicines in America creates good-paying jobs, supports small businesses, and helps transform local communities into vibrant places to live and work—the next generation of American opportunity.",
+    variants:{2:"Making medicines in America creates good-paying jobs, supports small businesses, and transforms local communities—the kind of rooted prosperity that strengthens families.",5:"Medicine manufacturing means good-paying jobs, thriving small businesses, and transformed communities—local opportunity for working families.",10:"Medicine manufacturing creates good-paying jobs and supports small businesses, transforming communities—especially rural areas that need paths to the innovation economy.",12:"Medicine manufacturing creates good-paying jobs, supports small businesses, and transforms communities—opportunity that can reach neighborhoods historically left behind.",13:"Medicine manufacturing means good-paying jobs, small businesses, and transformed communities—the kind of local opportunity working families fought for and deserve."}},
+  { shortName:"Pillar of US Mfg", theme:"Economy",
+    control:"The U.S. biopharmaceutical industry is as important to American manufacturing as autos and aerospace—a high-tech sector that produces just as many high-paying, high-skill jobs across the country.",
+    variants:{5:"Medicine manufacturing is as important as autos and aerospace—creating just as many high-paying, high-skill jobs that can help rebuild the American middle class.",7:"Biopharmaceutical manufacturing is as strategic as autos and aerospace—high-tech jobs in the sector that will define economic competition for the next century.",10:"Biopharmaceutical manufacturing rivals autos and aerospace—high-paying, high-skill jobs that bring scientific innovation to communities across the country.",13:"Medicine manufacturing is as important as autos and aerospace—high-paying, high-skill jobs that working people built and deserve to keep in America."}},
+  { shortName:"Universities & Innovation", theme:"Innovation",
+    control:"Research in American universities—in every state—drives new discoveries, creates thousands of biotech start-ups, and trains the next generation of scientists.",
+    variants:{2:"Research at American universities in every state drives new discoveries, creates biotech startups, and trains scientists—homegrown innovation serving American communities.",7:"Universities in every state drive discoveries, launch thousands of startups, and train scientists—the innovation engine powering America's biotech dominance.",10:"Research at universities in every state drives discoveries, creates thousands of startups, and trains scientists—the pipeline that brings innovation to communities nationwide.",11:"Research at American universities in every state drives discoveries, creates startups, and trains scientists—public institutions generating innovation that benefits the whole country."}},
+  { shortName:"STEM & High-Tech Mfg", theme:"Innovation",
+    control:"Medicines are a form of advanced, high-tech manufacturing that America must prioritize if it wants to remain a competitive, innovation-driven economy.",
+    variants:{1:"Medicines are advanced, high-tech manufacturing America must prioritize—a competitive industry that works best when innovation and consumer choice drive the market.",7:"Medicines are advanced, high-tech manufacturing America must absolutely prioritize—the innovation frontier that will define economic competition for the rest of the century.",9:"Medicines are advanced, high-tech manufacturing America must prioritize. A strong domestic industry gives patients more options—not dependence on distant suppliers.",10:"Medicines are advanced, high-tech manufacturing America must prioritize—the kind of innovation-driven industry that keeps us competitive and brings science to patients."}},
+  { shortName:"Patients First", theme:"Patient",
+    control:"When medicines are made in America, U.S. patients are more likely to get early and reliable access to the newest treatments and cures.",
+    variants:{1:"When medicines are made in America, U.S. patients get early, reliable access to the newest treatments—putting consumers first, not foreign supply chains.",5:"When medicines are made here, American patients get early, reliable access—working families first, not wealthy foreigners or corporate-connected elites.",9:"When medicines are made in America, patients get earlier, more reliable access to new treatments—real choices available when you need them, not controlled by foreign supply chains.",10:"Domestic medicine manufacturing means U.S. patients get early, reliable access to the newest treatments—scientific breakthroughs reaching patients when they need them.",12:"American-made medicines should mean early, reliable access for all U.S. patients—especially underserved communities that have waited too long for equal access."}},
+  { shortName:"Benefit for Americans", theme:"Patient",
+    control:"Medicines will always be a major global industry, and policymakers should ensure that the jobs, investment, and economic benefits stay in the United States.",
+    variants:{1:"Medicines are a global industry—policymakers must ensure jobs, investment, and benefits stay in America, where competitive markets can serve consumers.",5:"Medicine is a huge global industry—policymakers must fight to keep jobs, investment, and benefits here for working families, not let them flow to foreign shareholders.",9:"Medicines are a major global industry. Keeping jobs and investment in America means a domestic industry that gives patients options—not dependence on countries that don't respect individual freedom.",13:"Medicine is a global industry. Policymakers must ensure jobs, investment, and benefits stay here—protecting what American workers built.",14:"Medicine is a major global industry. Policymakers must keep jobs, investment, and benefits in America—building the capacity for healthcare abundance."}},
+];
+
+// Segment order exactly as in SEGMENTS array — codes are the column labels
+// GOP [0–9]: TSP CEC TC HF PP WE PFF HHN MFL VS
+// DEM [10–15]: UCP FJP HCP GHI HAD HCI
+const COL_LABELS = ["TSP","CEC","TC","HF","PP","WE","PFF","HHN","MFL","VS","UCP","FJP","HCP","GHI","HAD","HCI"];
+const SEG_NAMES  = [
+  "Trust the Science Pragmatists","Consumer Empowerment Champions","Traditional Conservatives",
+  "Health Futurists","Price Populists","Wellness Evangelists","Paleo Freedom Fighters",
+  "Holistic Health Naturalists","Medical Freedom Libertarians","Vaccine Skeptics",
+  "Universal Care Progressives","Faith & Justice Progressives","Health Care Protectionists",
+  "Global Health Institutionalists","Health Abundance Democrats","Health Care Incrementalists",
+];
+// Variant number → segment code (for labeling expanded variant rows)
+const VAR_TO_SEG = {1:"CEC",2:"HHN",3:"TC",5:"PP",6:"WE",7:"HF",9:"MFL",10:"TSP",11:"UCP",12:"FJP",13:"HCP",14:"GHI",15:"HAD",16:"HCI"};
+const SEG_BY_CODE = Object.fromEntries(COL_LABELS.map((c,i) => [c, SEG_NAMES[i]]));
+
+const GOP_N = 10;
+const DEM_N = 6;
+const EQ    = 1000 / 11; // 90.909…
+
+function toIdx(arr)     { return arr.map(v => v * 10); }
+function calcTotal(arr) {
+  const idx    = toIdx(arr);
+  const gopMean = idx.slice(0, GOP_N).reduce((s,v) => s+v, 0) / GOP_N;
+  const demMean = idx.slice(GOP_N).reduce((s,v) => s+v, 0) / DEM_N;
+  return (gopMean + demMean) / 2;
+}
+
+const ROWS = MESSAGES_META.map((m, mi) => ({
+  shortName:  m.shortName,
+  theme:      m.theme,
+  control:    m.control,
+  variants:   m.variants,
+  ctrlVals:   toIdx(CONTROL_SOP[mi]),
+  varVals:    toIdx(VARIANT_SOP[mi]),
+  ctrlTotal:  calcTotal(CONTROL_SOP[mi]),
+  varTotal:   calcTotal(VARIANT_SOP[mi]),
+}));
+
+const THEME_COLORS = {
+  Leadership:"#1e40af", Security:"#7c2d12",
+  Economy:"#065f46",    Innovation:"#581c87", Patient:"#0369a1",
+};
+
+function cellColor(v) {
+  if (v >= 150) return { bg:"#14532d", fg:"#ffffff", bd:"#166534" };
+  if (v >= 130) return { bg:"#166534", fg:"#dcfce7", bd:"#15803d" };
+  if (v >= 110) return { bg:"#bbf7d0", fg:"#14532d", bd:"#86efac" };
+  if (v >= 95)  return { bg:"#f1f5f9", fg:"#334155", bd:"#cbd5e1" };
+  if (v >= 78)  return { bg:"#fef9c3", fg:"#713f12", bd:"#fde68a" };
+  if (v >= 62)  return { bg:"#fed7aa", fg:"#7c2d12", bd:"#fdba74" };
+  return         { bg:"#b91c1c", fg:"#ffffff", bd:"#991b1b" };
+}
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState("control");
+  const [expanded,  setExpanded]  = useState(new Set());
+  const [tip,       setTip]       = useState(null);
+
+  const isVariant = activeTab === "variants";
+  const fmt = v => v.toFixed(1);
+  const moveTip = (e, msg, col, colFull, v) =>
+    setTip({ x: e.clientX+14, y: e.clientY-10, msg, col, colFull, v });
+
+  const toggleExpand = ri => setExpanded(prev => {
+    const n = new Set(prev);
+    n.has(ri) ? n.delete(ri) : n.add(ri);
+    return n;
+  });
+
+  return (
+    <div style={{
+      background:"#f8fafc", minHeight:"100vh",
+      padding:"28px 20px 48px",
+      fontFamily:"'Georgia','Times New Roman',serif",
+    }}
+      onMouseLeave={() => setTip(null)}
+    >
+      {/* HEADER */}
+      <div style={{ marginBottom:20, borderBottom:"2px solid #1e3a5f", paddingBottom:14 }}>
+        <div style={{
+          fontSize:9.5, letterSpacing:"0.22em", color:"#94a3b8",
+          fontFamily:"'Helvetica Neue',sans-serif", fontWeight:700,
+          textTransform:"uppercase", marginBottom:5,
+        }}>MaxDiff Preference Index · Bayesian Hierarchical · PRISM Segments</div>
+        <h1 style={{ margin:0, fontSize:21, fontWeight:700, color:"#0f172a", letterSpacing:"-0.025em" }}>
+          U.S. Biopharmaceutical Manufacturing
+        </h1>
+        <div style={{
+          marginTop:8, display:"flex", flexWrap:"wrap", gap:18,
+          fontSize:11, color:"#64748b",
+          fontFamily:"'Helvetica Neue',sans-serif", lineHeight:1.8,
+        }}>
+          <span>Index = Share of Preference × 1,000</span>
+          <span style={{color:"#e2e8f0"}}>|</span>
+          <span>Equal-share baseline = <strong style={{color:"#1e3a5f"}}>90.9</strong></span>
+          <span style={{color:"#e2e8f0"}}>|</span>
+          <span>Total = mean(GOP seg mean, DEM seg mean)</span>
+          <span style={{color:"#e2e8f0"}}>|</span>
+          <span style={{color:"#94a3b8",fontStyle:"italic"}}>Hover cells for detail</span>
+        </div>
+      </div>
+
+      {/* TABS */}
+      <div style={{
+        display:"flex", marginBottom:18, borderRadius:7,
+        border:"1px solid #e2e8f0", overflow:"hidden",
+        width:"fit-content", boxShadow:"0 1px 4px rgba(15,23,42,.06)",
+      }}>
+        {[{key:"control",label:"Control Messages"},{key:"variants",label:"Persona Variants"}].map((tab,i) => (
+          <button key={tab.key} onClick={() => { setActiveTab(tab.key); setExpanded(new Set()); }}
+            style={{
+              padding:"9px 22px", fontSize:12, fontWeight:700, border:"none", cursor:"pointer",
+              fontFamily:"'Helvetica Neue',sans-serif", letterSpacing:"0.02em",
+              background: activeTab===tab.key ? "#1e3a5f" : "#fff",
+              color:       activeTab===tab.key ? "#fff"    : "#64748b",
+              borderRight: i===0 ? "1px solid #e2e8f0" : "none",
+              transition:"all 0.15s",
+            }}>
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* LEGEND */}
+      <div style={{ display:"flex", gap:5, marginBottom:14, flexWrap:"wrap", alignItems:"center" }}>
+        <span style={{
+          fontSize:9, color:"#94a3b8", fontFamily:"'Helvetica Neue',sans-serif",
+          fontWeight:700, letterSpacing:"0.12em", textTransform:"uppercase", marginRight:4,
+        }}>Strength:</span>
+        {[{lbl:"≥ 150",v:160},{lbl:"130–149",v:138},{lbl:"110–129",v:118},
+          {lbl:"95–109",v:100},{lbl:"78–94",v:84},{lbl:"62–77",v:70},{lbl:"< 62",v:55}
+        ].map(({lbl,v}) => {
+          const c = cellColor(v);
+          return (
+            <div key={lbl} style={{
+              background:c.bg, border:`1px solid ${c.bd}`, color:c.fg,
+              padding:"2px 9px", borderRadius:3,
+              fontSize:9.5, fontFamily:"'Helvetica Neue',sans-serif", fontWeight:600,
+            }}>{lbl}</div>
+          );
+        })}
+      </div>
+
+      {/* TABLE */}
+      <div style={{ overflowX:"auto", borderRadius:8, border:"1px solid #e2e8f0",
+        boxShadow:"0 1px 16px rgba(15,23,42,.07)" }}>
+        <table style={{ borderCollapse:"collapse", background:"#fff", tableLayout:"fixed" }}>
+          <colgroup>
+            <col style={{width:22}} />
+            <col style={{width:162}} />
+            <col style={{width:58}} />
+            {COL_LABELS.map((_,i) => <col key={i} style={{width:46}} />)}
+          </colgroup>
+          <thead>
+            {/* Group row */}
+            <tr style={{background:"#f1f5f9"}}>
+              <th colSpan={3} style={{borderRight:"2px solid #e2e8f0", borderBottom:"1px solid #e2e8f0"}} />
+              <th colSpan={GOP_N} style={{
+                padding:"5px 8px", fontSize:9, fontWeight:800, textAlign:"center",
+                fontFamily:"'Helvetica Neue',sans-serif", letterSpacing:"0.15em",
+                textTransform:"uppercase", color:"#1e40af",
+                background:"#eff6ff", borderRight:"2px solid #bfdbfe",
+                borderBottom:"1px solid #e2e8f0",
+              }}>PRISM GOP SEGMENTS</th>
+              <th colSpan={DEM_N} style={{
+                padding:"5px 8px", fontSize:9, fontWeight:800, textAlign:"center",
+                fontFamily:"'Helvetica Neue',sans-serif", letterSpacing:"0.15em",
+                textTransform:"uppercase", color:"#9f1239",
+                background:"#fff1f2", borderBottom:"1px solid #e2e8f0",
+              }}>PRISM DEM SEGMENTS</th>
+            </tr>
+            {/* Column labels */}
+            <tr style={{background:"#f8fafc"}}>
+              <th style={{borderBottom:"2px solid #e2e8f0", borderRight:"none"}} />
+              <th style={{
+                textAlign:"left", paddingLeft:12, fontSize:10, fontWeight:700,
+                fontFamily:"'Helvetica Neue',sans-serif", letterSpacing:"0.08em",
+                textTransform:"uppercase", color:"#334155",
+                borderRight:"1px solid #e2e8f0", borderBottom:"2px solid #e2e8f0",
+              }}>Message</th>
+              <th style={{
+                textAlign:"center", padding:"6px 4px", fontSize:10, fontWeight:800,
+                fontFamily:"'Helvetica Neue',sans-serif", color:"#0369a1",
+                background:"#f0f9ff", borderRight:"2px solid #bae6fd",
+                borderBottom:"2px solid #e2e8f0",
+              }}>TOTAL</th>
+              {COL_LABELS.map((lbl,ci) => (
+                <th key={ci} style={{
+                  textAlign:"center", padding:"6px 3px", fontSize:9.5, fontWeight:700,
+                  fontFamily:"'Helvetica Neue',sans-serif",
+                  color: ci < GOP_N ? "#1d4ed8" : "#be123c",
+                  background: ci < GOP_N ? "#eff6ff" : "#fff1f2",
+                  borderRight: ci===GOP_N-1 ? "2px solid #bfdbfe" : "1px solid #e9ecef",
+                  borderBottom:"2px solid #e2e8f0", letterSpacing:"0.06em",
+                }}>{lbl}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map((row, ri) => {
+              const isExp    = expanded.has(ri);
+              const vals     = isVariant ? row.varVals  : row.ctrlVals;
+              const total    = isVariant ? row.varTotal : row.ctrlTotal;
+              const rowBg    = ri%2===0 ? "#fff" : "#fafbfc";
+              const themeC   = THEME_COLORS[row.theme] || "#334155";
+              const lastRow  = ri === ROWS.length - 1;
+              const bbData   = isExp ? "none" : (lastRow ? "none" : "1px solid #e9ecef");
+
+              return [
+                /* DATA ROW */
+                <tr key={`${ri}-d`} style={{background:rowBg}} onMouseLeave={()=>setTip(null)}>
+                  {/* Expand toggle */}
+                  <td style={{
+                    textAlign:"center", padding:"0 2px",
+                    borderBottom: bbData, borderRight:"none",
+                  }}>
+                    {isVariant && (
+                      <button onClick={()=>toggleExpand(ri)} style={{
+                        background:"none", border:"none", cursor:"pointer",
+                        color:"#94a3b8", fontSize:10, fontWeight:700, padding:"4px",
+                        lineHeight:1, display:"block", margin:"0 auto",
+                        transform: isExp ? "rotate(90deg)" : "none",
+                        transition:"transform 0.18s",
+                      }}>▶</button>
+                    )}
+                  </td>
+                  {/* Message label */}
+                  <td style={{
+                    padding:"7px 10px 7px 10px", fontSize:11.5, fontWeight:700,
+                    fontFamily:"'Helvetica Neue',sans-serif", color:"#0f172a",
+                    borderRight:"1px solid #e2e8f0", borderBottom:bbData,
+                    verticalAlign:"middle", lineHeight:1.3,
+                  }}>
+                    {row.shortName}
+                    <span style={{
+                      display:"inline-block", marginLeft:6,
+                      fontSize:7.5, fontWeight:800, letterSpacing:"0.1em",
+                      textTransform:"uppercase", color:"#fff",
+                      background:themeC, padding:"1px 5px",
+                      borderRadius:3, verticalAlign:"middle",
+                    }}>{row.theme}</span>
+                  </td>
+                  {/* TOTAL */}
+                  {(() => {
+                    const c = cellColor(total);
+                    return (
+                      <td style={{
+                        textAlign:"center", padding:"5px 2px",
+                        background:c.bg, color:c.fg,
+                        fontFamily:"'Helvetica Neue',Arial,sans-serif",
+                        fontWeight:800, fontSize:13,
+                        borderRight:"2px solid #bae6fd", borderBottom:bbData,
+                      }}
+                        onMouseEnter={e=>moveTip(e,row.shortName,"TOTAL","Total (equal-weighted)",total)}
+                        onMouseMove={e=>moveTip(e,row.shortName,"TOTAL","Total (equal-weighted)",total)}
+                      >{fmt(total)}</td>
+                    );
+                  })()}
+                  {/* Segment cells */}
+                  {vals.map((v,ci) => {
+                    const c = cellColor(v);
+                    return (
+                      <td key={ci} style={{
+                        textAlign:"center", padding:"5px 2px",
+                        background:c.bg, color:c.fg,
+                        fontFamily:"'Helvetica Neue',Arial,sans-serif",
+                        fontWeight:700, fontSize:12,
+                        borderRight: ci===GOP_N-1 ? "2px solid #bfdbfe" : "1px solid #e9ecef",
+                        borderBottom:bbData,
+                      }}
+                        onMouseEnter={e=>moveTip(e,row.shortName,COL_LABELS[ci],SEG_NAMES[ci],v)}
+                        onMouseMove={e=>moveTip(e,row.shortName,COL_LABELS[ci],SEG_NAMES[ci],v)}
+                      >{fmt(v)}</td>
+                    );
+                  })}
+                </tr>,
+
+                /* EXPANDED VARIANTS PANEL */
+                isVariant && isExp && (
+                  <tr key={`${ri}-x`} style={{background:"#f8fafc"}}>
+                    <td />
+                    <td colSpan={2+COL_LABELS.length+1} style={{
+                      padding:"0 20px 16px 12px",
+                      borderBottom: lastRow ? "none" : "2px solid #e2e8f0",
+                    }}>
+                      <div style={{paddingTop:12}}>
+                        {/* Control */}
+                        <div style={{
+                          marginBottom:12, padding:"10px 14px",
+                          background:"#fff", border:"1px solid #e2e8f0",
+                          borderRadius:6,
+                        }}>
+                          <div style={{
+                            fontSize:8.5, fontWeight:800, letterSpacing:"0.12em",
+                            textTransform:"uppercase", color:"#94a3b8",
+                            fontFamily:"'Helvetica Neue',sans-serif", marginBottom:5,
+                          }}>CONTROL</div>
+                          <div style={{fontSize:12, color:"#334155", lineHeight:1.65,
+                            fontFamily:"'Georgia',serif", fontStyle:"italic"}}>
+                            "{row.control}"
+                          </div>
+                        </div>
+                        {/* Variants grid */}
+                        <div style={{
+                          display:"grid",
+                          gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",
+                          gap:8,
+                        }}>
+                          {Object.entries(row.variants).map(([pNum, text]) => {
+                            const segCode = VAR_TO_SEG[Number(pNum)];
+                            const segName = segCode ? SEG_BY_CODE[segCode] : `Variant ${pNum}`;
+                            return (
+                              <div key={pNum} style={{
+                                padding:"9px 12px",
+                                background:"#fff",
+                                border:"1px solid #e2e8f0",
+                                borderRadius:6,
+                                borderLeft:`3px solid ${themeC}`,
+                              }}>
+                                <div style={{
+                                  fontSize:8, fontWeight:800, letterSpacing:"0.1em",
+                                  textTransform:"uppercase", color:themeC,
+                                  fontFamily:"'Helvetica Neue',sans-serif", marginBottom:5,
+                                }}>
+                                  {segCode && <span style={{
+                                    background:themeC, color:"#fff",
+                                    padding:"1px 5px", borderRadius:3,
+                                    marginRight:5, fontSize:7.5,
+                                  }}>{segCode}</span>}
+                                  {segName}
+                                </div>
+                                <div style={{
+                                  fontSize:11.5, color:"#334155",
+                                  lineHeight:1.55, fontFamily:"'Georgia',serif",
+                                }}>{text}</div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                ),
+              ];
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* FOOTER */}
+      <div style={{
+        marginTop:14, fontSize:10.5, color:"#94a3b8",
+        fontFamily:"'Helvetica Neue',sans-serif", lineHeight:1.8,
+      }}>
+        <strong style={{color:"#64748b"}}>NOTE: </strong>
+        Index = Share of Preference × 1,000 (Bayesian Hierarchical MaxDiff).
+        Equal-share baseline = 90.9 (1 ÷ 11 items × 1,000). Values above 90.9 indicate
+        above-average preference pull. Total = unweighted mean of GOP segment mean and DEM segment mean.
+        {isVariant && <> &nbsp;·&nbsp; Click <strong style={{color:"#64748b"}}>▶</strong> to expand persona-targeted variant language.</>}
+      </div>
+
+      {/* TOOLTIP */}
+      {tip && (
+        <div style={{
+          position:"fixed", top:tip.y, left:tip.x, zIndex:999, pointerEvents:"none",
+          background:"#fff", border:"1px solid #e2e8f0", borderRadius:8,
+          padding:"11px 15px", boxShadow:"0 4px 24px rgba(15,23,42,.14)",
+          fontFamily:"'Helvetica Neue',sans-serif", minWidth:210,
+        }}>
+          <div style={{fontWeight:700, color:"#0f172a", fontSize:12.5, marginBottom:2}}>{tip.msg}</div>
+          <div style={{fontSize:10, color:"#94a3b8", marginBottom:10}}>{tip.colFull}</div>
+          <div style={{display:"flex", gap:18, alignItems:"flex-end"}}>
+            <div>
+              <div style={{fontSize:8.5, color:"#94a3b8", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:2}}>Index</div>
+              <div style={{fontSize:24, fontWeight:800, color:"#0f172a", lineHeight:1}}>{tip.v.toFixed(1)}</div>
+            </div>
+            <div>
+              <div style={{fontSize:8.5, color:"#94a3b8", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:2}}>SoP</div>
+              <div style={{fontSize:24, fontWeight:800, color:"#475569", lineHeight:1}}>{(tip.v/1000).toFixed(4)}</div>
+            </div>
+            <div>
+              <div style={{fontSize:8.5, color:"#94a3b8", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:2}}>vs EQ</div>
+              <div style={{fontSize:24, fontWeight:800, lineHeight:1,
+                color: tip.v >= EQ ? "#15803d" : "#b91c1c"}}>
+                {tip.v >= EQ ? "+" : ""}{(((tip.v-EQ)/EQ)*100).toFixed(1)}%
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
